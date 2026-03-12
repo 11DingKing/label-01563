@@ -33,6 +33,22 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('用户已被禁用');
     }
 
-    return user;
+    // 加载用户角色
+    if (user.roles && user.roles.length > 0) {
+      return user;
+    }
+
+    // 兼容旧数据：如果没有关联角色，根据 role 字段映射
+    const defaultRoles = [];
+    if (user.role === 1) {
+      defaultRoles.push({ id: 1, name: 'admin', label: '管理员' });
+    } else {
+      defaultRoles.push({ id: 2, name: 'user', label: '普通用户' });
+    }
+    
+    return {
+      ...user,
+      roles: defaultRoles,
+    };
   }
 }
