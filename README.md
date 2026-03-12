@@ -41,12 +41,13 @@ npm run start:dev
 
 ## 2. Services
 
-| 服务 | 端口 | 说明 |
-|------|------|------|
+| 服务        | 端口 | 说明                 |
+| ----------- | ---- | -------------------- |
 | Backend API | 3000 | NestJS 后端 API 服务 |
-| MySQL | 3306 | 数据库服务 |
+| MySQL       | 3306 | 数据库服务           |
 
 **数据持久化**:
+
 - 数据库: `mysql_data` 卷
 - 日志文件: `./logs/` 目录（挂载到宿主机）
 
@@ -60,9 +61,9 @@ npm run start:dev
 
 ## 3. 测试账号
 
-| 角色 | 用户名 | 密码 | 说明 |
-|------|--------|------|------|
-| 管理员 | admin | admin123 | 拥有所有权限 |
+| 角色     | 用户名   | 密码       | 说明         |
+| -------- | -------- | ---------- | ------------ |
+| 管理员   | admin    | admin123   | 拥有所有权限 |
 | 普通用户 | testuser | user123456 | 普通用户权限 |
 
 ---
@@ -78,18 +79,19 @@ npm run start:dev
 ### 单元测试
 
 ```
-Test Suites: 6 passed, 6 total
-Tests:       58 passed, 58 total
+Test Suites: 7 passed, 7 total
+Tests:       71 passed, 71 total
 ```
 
-| 测试文件 | 测试内容 | 状态 |
-|---------|---------|------|
-| `auth.service.spec.ts` | 注册、登录、获取信息、修改密码 | ✅ |
-| `auth.controller.spec.ts` | 认证接口路由 | ✅ |
-| `user.service.spec.ts` | 用户 CRUD、状态更新、密码验证 | ✅ |
-| `user.controller.spec.ts` | 用户管理接口路由 | ✅ |
-| `log.service.spec.ts` | 日志查询 | ✅ |
-| `log.controller.spec.ts` | 日志接口路由 | ✅ |
+| 测试文件                  | 测试内容                          | 状态 |
+| ------------------------- | --------------------------------- | ---- |
+| `auth.service.spec.ts`    | 注册、登录、获取信息、修改密码    | ✅   |
+| `auth.controller.spec.ts` | 认证接口路由                      | ✅   |
+| `user.service.spec.ts`    | 用户 CRUD、状态更新、密码验证     | ✅   |
+| `user.controller.spec.ts` | 用户管理接口路由                  | ✅   |
+| `log.service.spec.ts`     | 日志查询                          | ✅   |
+| `log.controller.spec.ts`  | 日志接口路由                      | ✅   |
+| `role.service.spec.ts`    | 角色 CRUD、角色分配、用户角色查询 | ✅   |
 
 ### 运行测试命令
 
@@ -112,40 +114,52 @@ npm run test:cov
 
 ### 6.0 健康检查
 
-| 方法 | 路径 | 说明 | 认证 |
-|------|------|------|------|
-| GET | `/api` | API 状态信息 | 无 |
-| GET | `/api/health` | 健康检查（含运行时间） | 无 |
+| 方法 | 路径          | 说明                   | 认证 |
+| ---- | ------------- | ---------------------- | ---- |
+| GET  | `/api`        | API 状态信息           | 无   |
+| GET  | `/api/health` | 健康检查（含运行时间） | 无   |
 
 ### 6.1 认证模块 (Auth)
 
-| 方法 | 路径 | 说明 | 认证 |
-|------|------|------|------|
-| POST | `/api/auth/register` | 用户注册 | 无 |
-| POST | `/api/auth/login` | 用户登录 | 无 |
-| GET | `/api/auth/profile` | 获取当前用户信息 | JWT |
-| PUT | `/api/auth/profile` | 更新个人信息 | JWT |
-| PUT | `/api/auth/password` | 修改密码 | JWT |
-| POST | `/api/auth/logout` | 退出登录 | JWT |
-| POST | `/api/auth/refresh` | 刷新 Token | JWT |
+| 方法 | 路径                 | 说明             | 认证 |
+| ---- | -------------------- | ---------------- | ---- |
+| POST | `/api/auth/register` | 用户注册         | 无   |
+| POST | `/api/auth/login`    | 用户登录         | 无   |
+| GET  | `/api/auth/profile`  | 获取当前用户信息 | JWT  |
+| PUT  | `/api/auth/profile`  | 更新个人信息     | JWT  |
+| PUT  | `/api/auth/password` | 修改密码         | JWT  |
+| POST | `/api/auth/logout`   | 退出登录         | JWT  |
+| POST | `/api/auth/refresh`  | 刷新 Token       | JWT  |
 
 ### 6.2 用户管理模块 (User) - 仅管理员
 
-| 方法 | 路径 | 说明 | 认证 |
-|------|------|------|------|
-| GET | `/api/users` | 获取用户列表 | Admin |
-| GET | `/api/users/:id` | 获取用户详情 | Admin |
-| POST | `/api/users` | 创建用户 | Admin |
-| PUT | `/api/users/:id` | 更新用户 | Admin |
-| PUT | `/api/users/:id/status` | 更新用户状态 | Admin |
-| DELETE | `/api/users/:id` | 删除用户 | Admin |
+| 方法   | 路径                    | 说明         | 认证  |
+| ------ | ----------------------- | ------------ | ----- |
+| GET    | `/api/users`            | 获取用户列表 | Admin |
+| GET    | `/api/users/:id`        | 获取用户详情 | Admin |
+| POST   | `/api/users`            | 创建用户     | Admin |
+| PUT    | `/api/users/:id`        | 更新用户     | Admin |
+| PUT    | `/api/users/:id/status` | 更新用户状态 | Admin |
+| DELETE | `/api/users/:id`        | 删除用户     | Admin |
 
 ### 6.3 日志模块 (Log) - 仅管理员
 
-| 方法 | 路径 | 说明 | 认证 |
-|------|------|------|------|
-| GET | `/api/logs` | 获取操作日志列表 | Admin |
-| GET | `/api/logs/:id` | 获取日志详情 | Admin |
+| 方法 | 路径            | 说明             | 认证  |
+| ---- | --------------- | ---------------- | ----- |
+| GET  | `/api/logs`     | 获取操作日志列表 | Admin |
+| GET  | `/api/logs/:id` | 获取日志详情     | Admin |
+
+### 6.4 角色管理模块 (Role) - 仅管理员
+
+| 方法   | 路径                      | 说明                 | 认证  |
+| ------ | ------------------------- | -------------------- | ----- |
+| POST   | `/api/roles`              | 创建角色             | Admin |
+| GET    | `/api/roles`              | 获取角色列表（分页） | Admin |
+| GET    | `/api/roles/:id`          | 获取角色详情         | Admin |
+| PUT    | `/api/roles/:id`          | 更新角色信息         | Admin |
+| DELETE | `/api/roles/:id`          | 删除角色             | Admin |
+| POST   | `/api/roles/assign`       | 为用户分配角色       | Admin |
+| GET    | `/api/roles/user/:userId` | 查询用户拥有的角色   | Admin |
 
 ---
 
@@ -164,6 +178,7 @@ curl -X GET http://localhost:3000/api/v1/health
 ```
 
 **预期返回**:
+
 ```json
 {
   "status": "ok",
@@ -187,6 +202,7 @@ curl -X POST http://localhost:3000/api/v1/auth/register \
 ```
 
 **预期返回**:
+
 ```json
 {
   "code": 0,
@@ -212,6 +228,7 @@ curl -X POST http://localhost:3000/api/v1/auth/login \
 ```
 
 **预期返回**:
+
 ```json
 {
   "code": 0,
@@ -250,6 +267,7 @@ curl -X GET http://localhost:3000/api/v1/auth/profile \
 ```
 
 **预期返回**:
+
 ```json
 {
   "code": 0,
@@ -369,7 +387,57 @@ curl -X GET "http://localhost:3000/api/v1/logs?module=认证" \
   -H "Authorization: Bearer <ADMIN_TOKEN>"
 ```
 
-### 7.10 错误场景测试
+### 7.10 角色管理（管理员）
+
+```bash
+# 创建角色
+curl -X POST http://localhost:3000/api/v1/roles \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <ADMIN_TOKEN>" \
+  -d '{
+    "name": "editor",
+    "label": "编辑",
+    "description": "内容编辑角色",
+    "sort": 2,
+    "status": 1
+  }'
+
+# 获取角色列表
+curl -X GET "http://localhost:3000/api/v1/roles?page=1&pageSize=10" \
+  -H "Authorization: Bearer <ADMIN_TOKEN>"
+
+# 获取单个角色详情
+curl -X GET http://localhost:3000/api/v1/roles/1 \
+  -H "Authorization: Bearer <ADMIN_TOKEN>"
+
+# 更新角色
+curl -X PUT http://localhost:3000/api/v1/roles/3 \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <ADMIN_TOKEN>" \
+  -d '{
+    "description": "内容编辑和发布权限",
+    "sort": 3
+  }'
+
+# 为用户分配角色
+curl -X POST http://localhost:3000/api/v1/roles/assign \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <ADMIN_TOKEN>" \
+  -d '{
+    "userId": 2,
+    "roleIds": [1, 3]
+  }'
+
+# 查询用户角色
+curl -X GET http://localhost:3000/api/v1/roles/user/2 \
+  -H "Authorization: Bearer <ADMIN_TOKEN>"
+
+# 删除角色
+curl -X DELETE http://localhost:3000/api/v1/roles/3 \
+  -H "Authorization: Bearer <ADMIN_TOKEN>"
+```
+
+### 7.11 错误场景测试
 
 ```bash
 # 测试用户名已存在
@@ -447,12 +515,19 @@ backend/
 │   │   │   ├── user.module.ts
 │   │   │   ├── dto/
 │   │   │   └── entities/
+│   │   ├── role/               # 角色管理模块
+│   │   │   ├── role.controller.ts
+│   │   │   ├── role.service.ts
+│   │   │   ├── role.module.ts
+│   │   │   ├── dto/
+│   │   │   └── entities/
 │   │   └── log/                # 日志模块
 │   ├── app.module.ts           # 根模块
 │   └── main.ts                 # 入口文件
 ├── test/                       # E2E 测试
 ├── sql/                        # SQL 脚本
-│   └── schema.sql              # 数据库初始化脚本
+│   ├── schema.sql              # 数据库初始化脚本
+│   └── migration-v3.sql        # v3 迁移脚本（角色表迁移）
 └── Dockerfile                  # Docker 配置
 ```
 
@@ -460,39 +535,42 @@ backend/
 
 ## 9. 技术栈
 
-| 类别 | 技术 | 版本 |
-|------|------|------|
-| 框架 | NestJS | 10.x |
-| 语言 | TypeScript | 5.x |
-| ORM | TypeORM | 0.3.x |
-| 数据库 | MySQL | 8.0 |
-| 认证 | Passport.js + JWT | - |
-| 验证 | class-validator | 0.14.x |
-| 加密 | bcryptjs | 2.4.x |
-| 测试 | Jest | 29.x |
-| 日志 | Winston | 3.x |
-| API 文档 | Swagger/OpenAPI | 7.x |
-| 配置校验 | Joi | 17.x |
-| 安全头 | Helmet | 8.x |
+| 类别     | 技术              | 版本   |
+| -------- | ----------------- | ------ |
+| 框架     | NestJS            | 10.x   |
+| 语言     | TypeScript        | 5.x    |
+| ORM      | TypeORM           | 0.3.x  |
+| 数据库   | MySQL             | 8.0    |
+| 认证     | Passport.js + JWT | -      |
+| 验证     | class-validator   | 0.14.x |
+| 加密     | bcryptjs          | 2.4.x  |
+| 测试     | Jest              | 29.x   |
+| 日志     | Winston           | 3.x    |
+| API 文档 | Swagger/OpenAPI   | 7.x    |
+| 配置校验 | Joi               | 17.x   |
+| 安全头   | Helmet            | 8.x    |
 
 ---
 
 ## 10. 最佳实践
 
 ### 架构设计
+
 - **分层架构**: Controller -> Service -> Repository
 - **模块化设计**: 每个功能模块独立封装
 - **依赖注入**: 使用 NestJS IoC 容器
 
 ### 安全特性
+
 - **JWT 双 Token**: Access Token (15min) + Refresh Token (7天)
 - **登录失败锁定**: 5次失败后锁定15分钟
 - **密码加密**: bcrypt 哈希存储
-- **角色权限控制**: RBAC 模型
+- **角色权限控制**: RBAC 模型（支持多对多角色关联，兼容旧数据）
 - **Helmet 安全头**: HSTS, X-Frame-Options, X-Content-Type-Options 等
 - **API 限流**: 防止暴力攻击
 
 ### 工程化
+
 - **全局异常处理**: HttpExceptionFilter
 - **统一响应格式**: TransformInterceptor
 - **请求日志**: LoggingInterceptor
@@ -502,16 +580,16 @@ backend/
 - **API 文档**: Swagger/OpenAPI 自动生成
 - **API 版本控制**: URI 版本化 (/api/v1)
 - **配置化管理**: 所有关键参数通过环境变量配置
-- **单元测试**: Jest (58 个测试用例)
+- **单元测试**: Jest (71 个测试用例)
 
 ### 可配置项（环境变量）
 
-| 配置项 | 默认值 | 说明 |
-|-------|--------|------|
-| `ACCESS_TOKEN_EXPIRES` | 15m | Access Token 过期时间 |
-| `REFRESH_TOKEN_EXPIRES_DAYS` | 7 | Refresh Token 过期天数 |
-| `REMEMBER_ME_EXPIRES_DAYS` | 30 | 记住我模式过期天数 |
-| `MAX_LOGIN_ATTEMPTS` | 5 | 最大登录失败次数 |
-| `LOCK_TIME_MINUTES` | 15 | 账户锁定时间（分钟）|
-| `THROTTLE_TTL` | 60000 | 限流时间窗口（毫秒）|
-| `THROTTLE_LIMIT` | 100 | 每个窗口内最大请求数 |
+| 配置项                       | 默认值 | 说明                   |
+| ---------------------------- | ------ | ---------------------- |
+| `ACCESS_TOKEN_EXPIRES`       | 15m    | Access Token 过期时间  |
+| `REFRESH_TOKEN_EXPIRES_DAYS` | 7      | Refresh Token 过期天数 |
+| `REMEMBER_ME_EXPIRES_DAYS`   | 30     | 记住我模式过期天数     |
+| `MAX_LOGIN_ATTEMPTS`         | 5      | 最大登录失败次数       |
+| `LOCK_TIME_MINUTES`          | 15     | 账户锁定时间（分钟）   |
+| `THROTTLE_TTL`               | 60000  | 限流时间窗口（毫秒）   |
+| `THROTTLE_LIMIT`             | 100    | 每个窗口内最大请求数   |

@@ -1,6 +1,7 @@
-import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
-import { ROLES_KEY, Role } from '../decorators/roles.decorator';
+import { Injectable, CanActivate, ExecutionContext } from "@nestjs/common";
+import { Reflector } from "@nestjs/core";
+import { ROLES_KEY, Role } from "../decorators/roles.decorator";
+import { Role as RoleEntity } from "../../modules/role/entities/role.entity";
 
 @Injectable()
 export class RolesGuard implements CanActivate {
@@ -17,6 +18,20 @@ export class RolesGuard implements CanActivate {
     }
 
     const { user } = context.switchToHttp().getRequest();
-    return requiredRoles.some((role) => user.role === role);
+
+    // 从 roles 数组中获取角色名称，与枚举值映射
+    const userRoleNames = user.roles?.map((r: RoleEntity) => r.name) || [];
+
+    // 兼容旧的 role 字段
+    if (user.role !== undefined) {
+      const legacyRoleName = user.role === 1 ? "admin" : "user";
+      userRoleNames.push(legacyRoleName);
+    }
+
+    // 将需要的角色枚举转换为名称进行匹配
+    return requiredRoles.some((requiredRole) => {
+      const requiredRoleName = requiredRole === Role.ADMIN ? "admin" : "user";
+      return userRoleNames.includes(requiredRoleName);
+    });
   }
 }

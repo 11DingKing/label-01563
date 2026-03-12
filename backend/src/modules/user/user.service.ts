@@ -81,7 +81,10 @@ export class UserService {
   }
 
   async findOne(id: number): Promise<User> {
-    const user = await this.userRepository.findOne({ where: { id } });
+    const user = await this.userRepository.findOne({ 
+      where: { id },
+      relations: ['roles'],
+    });
 
     if (!user) {
       throw new NotFoundException(`用户 ID ${id} 不存在`);

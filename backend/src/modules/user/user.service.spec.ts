@@ -131,7 +131,7 @@ describe('UserService', () => {
       const result = await service.findOne(1);
 
       expect(result).toEqual(mockUser);
-      expect(repository.findOne).toHaveBeenCalledWith({ where: { id: 1 } });
+      expect(repository.findOne).toHaveBeenCalledWith({ where: { id: 1 }, relations: ['roles'] });
     });
 
     it('should throw NotFoundException if user not found', async () => {
