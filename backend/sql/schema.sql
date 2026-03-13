@@ -1,5 +1,6 @@
 -- NestJS Auth System Database Schema
 -- 数据库: nestjs_auth
+-- 版本: v3
 
 -- 创建数据库
 CREATE DATABASE IF NOT EXISTS nestjs_auth DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -15,7 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
     nickname VARCHAR(50) DEFAULT NULL COMMENT '昵称',
     avatar VARCHAR(255) DEFAULT NULL COMMENT '头像URL',
     status TINYINT DEFAULT 1 COMMENT '状态: 0禁用 1启用',
-    role TINYINT DEFAULT 0 COMMENT '角色: 0普通用户 1管理员',
+    role TINYINT DEFAULT 0 COMMENT '角色: 0普通用户 1管理员(遗留字段,使用user_roles关联表替代)',
     login_attempts INT DEFAULT 0 COMMENT '登录失败次数',
     locked_until DATETIME DEFAULT NULL COMMENT '锁定截止时间',
     last_login_at DATETIME DEFAULT NULL COMMENT '最后登录时间',
@@ -27,6 +28,33 @@ CREATE TABLE IF NOT EXISTS users (
     INDEX idx_status (status),
     INDEX idx_role (role)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户表';
+
+-- 角色表
+CREATE TABLE IF NOT EXISTS roles (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE COMMENT '角色标识(如admin,user)',
+    label VARCHAR(50) NOT NULL COMMENT '角色名称(如管理员,普通用户)',
+    description VARCHAR(255) NULL COMMENT '角色描述',
+    sort INT DEFAULT 0 COMMENT '排序权重',
+    status TINYINT DEFAULT 1 COMMENT '状态: 0禁用 1启用',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    INDEX idx_name (name),
+    INDEX idx_sort (sort),
+    INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='角色表';
+
+-- 用户角色关联表
+CREATE TABLE IF NOT EXISTS user_roles (
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    role_id BIGINT NOT NULL COMMENT '角色ID',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (user_id, role_id),
+    INDEX idx_user_id (user_id),
+    INDEX idx_role_id (role_id),
+    CONSTRAINT fk_user_roles_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_user_roles_role FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户角色关联表';
 
 -- 刷新令牌表
 CREATE TABLE IF NOT EXISTS refresh_tokens (
@@ -67,26 +95,42 @@ CREATE TABLE IF NOT EXISTS operation_logs (
     INDEX idx_created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='操作日志表';
 
--- 插入默认管理员账号 (密码: admin123)
--- bcrypt hash 由 bcrypt.hashSync('admin123', 10) 生成
-INSERT INTO users (username, password, email, nickname, status, role)
+-- 插入默认角色
+INSERT IGNORE INTO roles (name, label, description, sort, status) VALUES
+('admin', '系统管理员', '拥有系统所有权限', 1, 1),
+('user', '普通用户', '普通用户权限', 10, 1);
+
+-- 插入默认管理员账号 (密码: Admin@123)
+-- bcrypt hash 由 bcrypt.hashSync('Admin@123', 10) 生成
+INSERT IGNORE INTO users (username, password, email, nickname, status, role)
 VALUES (
     'admin',
-    '$2a$10$JVsZMkHC0umyRUPqzkRVb.DUad9L72jxtJNdTiPoqnYuQfNwHRbv6',
+    '$2a$10$N9qo8uLOickgx2ZMRZoMy.MqrqDlgjsIelOaFPVVm.9R.IXR7RsOi',
     'admin@example.com',
     '系统管理员',
     1,
     1
 );
 
--- 插入测试普通用户 (密码: user123456)
--- bcrypt hash 由 bcrypt.hashSync('user123456', 10) 生成
-INSERT INTO users (username, password, email, nickname, status, role)
+-- 插入测试普通用户 (密码: User@123)
+-- bcrypt hash 由 bcrypt.hashSync('User@123', 10) 生成
+INSERT IGNORE INTO users (username, password, email, nickname, status, role)
 VALUES (
     'testuser',
-    '$2a$10$RQN6S7zfx/rKx5IMhBstXe0C4HxgoYN01pb6p/OV3AKZN/SkfYu8q',
+    '$2a$10$WCCCHNvL2QmNKH7X0QY16.Hzw9I7wNKuLqB9OzJJP9fQr0P7VVBai',
     'testuser@example.com',
     '测试用户',
     1,
     0
 );
+
+-- 为用户分配角色
+-- 获取 admin 用户 ID 并分配 admin 角色
+INSERT IGNORE INTO user_roles (user_id, role_id)
+SELECT u.id, r.id FROM users u CROSS JOIN roles r
+WHERE u.username = 'admin' AND r.name = 'admin';
+
+-- 获取 testuser 用户 ID 并分配 user 角色
+INSERT IGNORE INTO user_roles (user_id, role_id)
+SELECT u.id, r.id FROM users u CROSS JOIN roles r
+WHERE u.username = 'testuser' AND r.name = 'user';
