@@ -7,6 +7,7 @@ import { AppController } from "./app.controller";
 import { AuthModule } from "./modules/auth/auth.module";
 import { UserModule } from "./modules/user/user.module";
 import { LogModule } from "./modules/log/log.module";
+import { RoleModule } from "./modules/role/role.module";
 import { DatabaseModule } from "./database/database.module";
 import { LoggerModule } from "./common/logger";
 import { OperationLogInterceptor } from "./common/interceptors/operation-log.interceptor";
