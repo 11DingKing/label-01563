@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
     nickname VARCHAR(50) DEFAULT NULL COMMENT '昵称',
     avatar VARCHAR(255) DEFAULT NULL COMMENT '头像URL',
     status TINYINT DEFAULT 1 COMMENT '状态: 0禁用 1启用',
-    role TINYINT DEFAULT 0 COMMENT '角色: 0普通用户 1管理员',
+    role TINYINT DEFAULT 0 COMMENT '角色: 0普通用户 1管理员(旧字段, 保留用于兼容)',
     login_attempts INT DEFAULT 0 COMMENT '登录失败次数',
     locked_until DATETIME DEFAULT NULL COMMENT '锁定截止时间',
     last_login_at DATETIME DEFAULT NULL COMMENT '最后登录时间',
@@ -27,6 +27,31 @@ CREATE TABLE IF NOT EXISTS users (
     INDEX idx_status (status),
     INDEX idx_role (role)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户表';
+
+-- 角色表
+CREATE TABLE IF NOT EXISTS roles (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE COMMENT '角色标识',
+    label VARCHAR(50) NOT NULL COMMENT '角色名称',
+    description VARCHAR(255) DEFAULT NULL COMMENT '角色描述',
+    sort INT DEFAULT 0 COMMENT '排序',
+    status TINYINT DEFAULT 1 COMMENT '状态: 0禁用 1启用',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    INDEX idx_name (name),
+    INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='角色表';
+
+-- 用户角色关联表
+CREATE TABLE IF NOT EXISTS user_roles (
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    role_id BIGINT NOT NULL COMMENT '角色ID',
+    PRIMARY KEY (user_id, role_id),
+    INDEX idx_user_id (user_id),
+    INDEX idx_role_id (role_id),
+    CONSTRAINT fk_user_roles_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_user_roles_role FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户角色关联表';
 
 -- 刷新令牌表
 CREATE TABLE IF NOT EXISTS refresh_tokens (
@@ -67,9 +92,15 @@ CREATE TABLE IF NOT EXISTS operation_logs (
     INDEX idx_created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='操作日志表';
 
+-- 插入默认角色
+INSERT IGNORE INTO roles (name, label, description, sort, status)
+VALUES
+    ('admin', '管理员', '系统管理员，拥有所有权限', 1, 1),
+    ('user', '普通用户', '普通用户，拥有基本权限', 2, 1);
+
 -- 插入默认管理员账号 (密码: admin123)
 -- bcrypt hash 由 bcrypt.hashSync('admin123', 10) 生成
-INSERT INTO users (username, password, email, nickname, status, role)
+INSERT IGNORE INTO users (username, password, email, nickname, status, role)
 VALUES (
     'admin',
     '$2a$10$JVsZMkHC0umyRUPqzkRVb.DUad9L72jxtJNdTiPoqnYuQfNwHRbv6',
@@ -79,9 +110,15 @@ VALUES (
     1
 );
 
+-- 为管理员分配 admin 角色
+INSERT IGNORE INTO user_roles (user_id, role_id)
+SELECT u.id, r.id
+FROM users u
+JOIN roles r ON u.username = 'admin' AND r.name = 'admin';
+
 -- 插入测试普通用户 (密码: user123456)
 -- bcrypt hash 由 bcrypt.hashSync('user123456', 10) 生成
-INSERT INTO users (username, password, email, nickname, status, role)
+INSERT IGNORE INTO users (username, password, email, nickname, status, role)
 VALUES (
     'testuser',
     '$2a$10$RQN6S7zfx/rKx5IMhBstXe0C4HxgoYN01pb6p/OV3AKZN/SkfYu8q',
@@ -90,3 +127,9 @@ VALUES (
     1,
     0
 );
+
+-- 为测试用户分配 user 角色
+INSERT IGNORE INTO user_roles (user_id, role_id)
+SELECT u.id, r.id
+FROM users u
+JOIN roles r ON u.username = 'testuser' AND r.name = 'user';
