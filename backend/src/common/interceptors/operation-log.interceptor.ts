@@ -86,7 +86,7 @@ export class OperationLogInterceptor implements NestInterceptor {
     }
 
     const request = context.switchToHttp().getRequest<Request>();
-    const { method, url, body, query, params, ip } = request;
+    const { method, url, body, query, params } = request;
     const userAgent = request.get("user-agent") || "";
     const startTime = Date.now();
 
